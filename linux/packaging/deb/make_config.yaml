@@ -1,0 +1,39 @@
+display_name: RankGPT
+package_name: rank-gpt
+startup_wm_class: com.example.rank_gpt
+
+maintainer:
+  name: Pouya Baniadam
+  email: p.baniadam.dev@gmail.com
+
+priority: optional
+section: utils
+installed_size: 60000
+essential: false
+
+icon: assets/icons/logo.png
+
+generic_name: AI Reranker
+summary: The implementation of RankGPT document.
+
+categories:
+  - Utility
+  - Development
+  - Education
+
+keywords:
+  - AI
+  - Reranker
+  - Generic AI
+  - Gemini
+  - GPT
+
+startup_notify: true
+
+postinstall_scripts:
+  - update-desktop-database /usr/share/applications || true
+  - gtk-update-icon-cache -f /usr/share/icons/hicolor || true
+
+postuninstall_scripts:
+  - update-desktop-database /usr/share/applications || true
+  - gtk-update-icon-cache -f /usr/share/icons/hicolor || true
