@@ -8,7 +8,7 @@ maintainer:
 
 priority: optional
 section: utils
-installed_size: 60000
+installed_size: 20000
 essential: false
 
 icon: assets/icons/logo.png
