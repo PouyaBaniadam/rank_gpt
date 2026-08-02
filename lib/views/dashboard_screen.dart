@@ -1056,7 +1056,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                           matchingQuery =
                                               "How does quantum computing and blockchain impact financial security?";
                                         } else if (preset.title.contains("Software") ||
-                                            preset.title.contains("Programming")) {
+                                            preset.title.contains("Engineering")) {
                                           matchingQuery =
                                               "What are the best courses and tools for Java and Python developers?";
                                         } else if (preset.title.contains("Renewable") ||
@@ -1066,6 +1066,24 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         } else if (preset.title.contains("Space")) {
                                           matchingQuery =
                                               "How are space telescopes and rovers used to explore Mars and the universe?";
+                                        } else if (preset.title.contains("Cybersecurity") ||
+                                            preset.title.contains("Cyber")) {
+                                          matchingQuery =
+                                              "What are the most effective zero trust and threat detection strategies for network defense?";
+                                        } else if (preset.title.contains("Quantum")) {
+                                          matchingQuery =
+                                              "How do qubits and quantum error correction algorithms advance quantum computing?";
+                                        } else if (preset.title.contains("Robotics")) {
+                                          matchingQuery =
+                                              "How do SLAM and inverse kinematics enable autonomous mobile robots?";
+                                        } else if (preset.title.contains("Autonomous") ||
+                                            preset.title.contains("Mobility")) {
+                                          matchingQuery =
+                                              "How do LiDAR sensors and computer vision enable autonomous driving perception?";
+                                        } else if (preset.title.contains("Agritech") ||
+                                            preset.title.contains("Farming")) {
+                                          matchingQuery =
+                                              "How do multispectral drones and precision irrigation optimize crop yield in agriculture?";
                                         }
 
                                         setState(() {
