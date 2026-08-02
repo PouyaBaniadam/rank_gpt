@@ -1,16 +1,8 @@
 allprojects {
     repositories {
-        maven {
-            url = uri("https://mirror-maven.runflare.com/android/maven2/")
-        }
-        maven {
-            url = uri("https://mirror-maven.runflare.com/maven2/")
-        }
-        maven {
-            url = uri("https://mirror-maven.runflare.com/gradle-plugins/")
-        }
         google()
         mavenCentral()
+        maven { url = uri("https://storage.googleapis.com/download.flutter.io") }
     }
 }
 

@@ -19,6 +19,7 @@ dependencies:
   flutter_svg: ^2.3.0
   flutter_launcher_icons: ^0.14.3
   bitsdojo_window: ^0.1.6
+  open_filex: ^4.7.0
 
 dev_dependencies:
   flutter_test:

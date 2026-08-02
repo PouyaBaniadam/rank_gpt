@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:open_filex/open_filex.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../core/app_theme.dart';
 import '../models/preset_model_data.dart';
@@ -1501,13 +1501,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
         await file.writeAsBytes(bytes, flush: true);
 
-        final uri = Uri.file(filePath);
+        final result = await OpenFilex.open(filePath);
 
-        if (await canLaunchUrl(uri)) {
-          await launchUrl(uri);
-        } else if (mounted) {
+        if (result.type != ResultType.done && mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open PDF viewer.')),
+            SnackBar(content: Text('Could not open PDF: ${result.message}')),
           );
         }
       }

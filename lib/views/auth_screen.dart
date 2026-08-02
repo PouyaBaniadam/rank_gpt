@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:bitsdojo_window/bitsdojo_window.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -30,6 +33,39 @@ class CustomTitleBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDesktop = !kIsWeb && (Platform.isWindows || Platform.isLinux || Platform.isMacOS);
+
+    if (!isDesktop) {
+      return Container(
+        color: const Color(0xFF111115),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        child: SafeArea(
+          bottom: false,
+          child: Row(
+            children: [
+              SvgPicture.asset(
+                'assets/icons/logo.svg',
+                height: 20,
+                colorFilter: const ColorFilter.mode(
+                  AppTheme.primaryAccent,
+                  BlendMode.srcIn,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  color: AppTheme.textSecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
     return WindowTitleBarBox(
       child: Container(
         color: const Color(0xFF111115),
