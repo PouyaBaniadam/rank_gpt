@@ -49,7 +49,7 @@ class AppTheme {
     );
   }
 
-  static Widget buildBlurCard({required Widget child, double blur = 4.0, double opacity = 0.15}) {
+  static Widget buildBlurCard({required Widget child, double blur = 5.0, double opacity = 0.15}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
