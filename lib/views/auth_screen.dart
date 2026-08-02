@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../core/app_theme.dart';
 import '../providers/auth_provider.dart';
+import 'dot_fields.dart';
 
 final _buttonColors = WindowButtonColors(
   iconNormal: const Color(0xFFA0A0A0),
@@ -116,109 +117,147 @@ class _AuthScreenState extends State<AuthScreen> {
         children: [
           const CustomTitleBar(title: 'RankGPT - Authentication'),
           Expanded(
-            child: SafeArea(
-              top: false,
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24.0),
-                  child: SizedBox(
-                    width: 420,
-                    child: AppTheme.buildBlurCard(
-                      child: Padding(
-                        padding: const EdgeInsets.all(32.0),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/icons/logo.svg',
-                              height: 160,
-                              colorFilter: const ColorFilter.mode(
-                                AppTheme.textPrimary,
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              _isLogin ? "Sign in to your account" : "Create a new account",
-                              style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-                            ),
-                            const SizedBox(height: 28),
-                            TextField(
-                              controller: _usernameController,
-                              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
-                              decoration: const InputDecoration(
-                                hintText: "Username",
-                                prefixIcon:
-                                    Icon(Icons.person_outline, color: AppTheme.textSecondary),
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            TextField(
-                              controller: _passwordController,
-                              obscureText: true,
-                              style: const TextStyle(color: AppTheme.textPrimary, fontSize: 14),
-                              decoration: const InputDecoration(
-                                hintText: "Password",
-                                prefixIcon: Icon(Icons.lock_outline, color: AppTheme.textSecondary),
-                              ),
-                            ),
-                            if (auth.errorMessage != null) ...[
-                              const SizedBox(height: 16),
-                              Text(
-                                auth.errorMessage!,
-                                style: const TextStyle(color: Colors.redAccent, fontSize: 12.5),
-                                textAlign: TextAlign.center,
-                              ),
-                            ],
-                            const SizedBox(height: 24),
-                            SizedBox(
-                              width: double.infinity,
-                              height: 48,
-                              child: ElevatedButton(
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppTheme.primaryAccent,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12)),
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: DotField(
+                    dotRadius: 2.0,
+                    dotSpacing: 22.0,
+                    bulgeStrength: 25.0,
+                    glowRadius: 0.0,
+                    gradientFrom: AppTheme.primaryAccent,
+                    gradientTo: Color(0xFFA855F7),
+                    glowColor: AppTheme.primaryAccent,
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: Center(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.all(24.0),
+                      child: SizedBox(
+                        width: 420,
+                        child: AppTheme.buildBlurCard(
+                          child: Padding(
+                            padding: const EdgeInsets.all(32.0),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/logo.svg',
+                                  height: 160,
+                                  colorFilter: const ColorFilter.mode(
+                                    AppTheme.textPrimary,
+                                    BlendMode.srcIn,
+                                  ),
                                 ),
-                                onPressed: auth.isLoading ? null : _submit,
-                                child: auth.isLoading
-                                    ? const SizedBox(
-                                        width: 20,
-                                        height: 20,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 2, color: Colors.white),
-                                      )
-                                    : Text(
-                                        _isLogin ? "Sign In" : "Register",
-                                        style: const TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
+                                const SizedBox(height: 16),
+                                Text(
+                                  _isLogin ? "Sign in to your account" : "Create a new account",
+                                  style: const TextStyle(
+                                    color: AppTheme.textSecondary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                const SizedBox(height: 28),
+                                TextField(
+                                  controller: _usernameController,
+                                  style: const TextStyle(
+                                    color: AppTheme.textPrimary,
+                                    fontSize: 14,
+                                  ),
+                                  decoration: const InputDecoration(
+                                    hintText: "Username",
+                                    prefixIcon: Icon(
+                                      Icons.person_outline,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                TextField(
+                                  controller: _passwordController,
+                                  obscureText: true,
+                                  style: const TextStyle(
+                                    color: AppTheme.textPrimary,
+                                    fontSize: 14,
+                                  ),
+                                  decoration: const InputDecoration(
+                                    hintText: "Password",
+                                    prefixIcon: Icon(
+                                      Icons.lock_outline,
+                                      color: AppTheme.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                                if (auth.errorMessage != null) ...[
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    auth.errorMessage!,
+                                    style: const TextStyle(
+                                      color: Colors.redAccent,
+                                      fontSize: 12.5,
+                                    ),
+                                    textAlign: TextAlign.center,
+                                  ),
+                                ],
+                                const SizedBox(height: 24),
+                                SizedBox(
+                                  width: double.infinity,
+                                  height: 48,
+                                  child: ElevatedButton(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: AppTheme.primaryAccent,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
                                       ),
-                              ),
+                                    ),
+                                    onPressed: auth.isLoading ? null : _submit,
+                                    child: auth.isLoading
+                                        ? const SizedBox(
+                                            width: 20,
+                                            height: 20,
+                                            child: CircularProgressIndicator(
+                                              strokeWidth: 2,
+                                              color: Colors.white,
+                                            ),
+                                          )
+                                        : Text(
+                                            _isLogin ? "Sign In" : "Register",
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                                TextButton(
+                                  onPressed: () {
+                                    setState(() {
+                                      _isLogin = !_isLogin;
+                                    });
+                                  },
+                                  child: Text(
+                                    _isLogin
+                                        ? "Don't have an account? Register"
+                                        : "Already have an account? Sign In",
+                                    style: const TextStyle(
+                                      color: AppTheme.textSecondary,
+                                      fontSize: 13,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 16),
-                            TextButton(
-                              onPressed: () {
-                                setState(() {
-                                  _isLogin = !_isLogin;
-                                });
-                              },
-                              child: Text(
-                                _isLogin
-                                    ? "Don't have an account? Register"
-                                    : "Already have an account? Sign In",
-                                style: const TextStyle(color: AppTheme.textSecondary, fontSize: 13),
-                              ),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ),
           ),
         ],

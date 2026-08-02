@@ -15,6 +15,7 @@ import '../providers/auth_provider.dart';
 import '../providers/search_provider.dart';
 import '../utils/pdf_helper.dart';
 import 'auth_screen.dart';
+import 'dot_fields.dart';
 import 'timeline_shader_widget.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -64,52 +65,68 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           const CustomTitleBar(title: 'RankGPT - Doc implementation'),
           Expanded(
-            child: SafeArea(
-              top: false,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isNarrow = constraints.maxWidth < 900;
-                  if (isNarrow) {
-                    return SingleChildScrollView(
-                      padding: const EdgeInsets.all(16.0),
-                      child: Column(
-                        children: [
-                          _buildLeftTimelineControlPanel(provider, auth, isNarrow: true),
-                          const SizedBox(height: 16),
-                          _buildLiveExplainerBanner(provider),
-                          const SizedBox(height: 16),
-                          SizedBox(
-                            height: 500,
-                            child: _buildRightDocumentMatrixCanvas(provider),
-                          ),
-                        ],
-                      ),
-                    );
-                  }
-                  return Padding(
-                    padding: const EdgeInsets.all(20.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        SizedBox(
-                          width: 380,
-                          child: _buildLeftTimelineControlPanel(provider, auth, isNarrow: false),
-                        ),
-                        const SizedBox(width: 20),
-                        Expanded(
+            child: Stack(
+              children: [
+                const Positioned.fill(
+                  child: DotField(
+                    dotRadius: 2.0,
+                    dotSpacing: 22.0,
+                    bulgeStrength: 25.0,
+                    glowRadius: 0.0,
+                    gradientFrom: AppTheme.primaryAccent,
+                    gradientTo: Color(0xFFA855F7),
+                    glowColor: AppTheme.primaryAccent,
+                  ),
+                ),
+                SafeArea(
+                  top: false,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final isNarrow = constraints.maxWidth < 900;
+                      if (isNarrow) {
+                        return SingleChildScrollView(
+                          padding: const EdgeInsets.all(16.0),
                           child: Column(
                             children: [
+                              _buildLeftTimelineControlPanel(provider, auth, isNarrow: true),
+                              const SizedBox(height: 16),
                               _buildLiveExplainerBanner(provider),
                               const SizedBox(height: 16),
-                              Expanded(child: _buildRightDocumentMatrixCanvas(provider)),
+                              SizedBox(
+                                height: 500,
+                                child: _buildRightDocumentMatrixCanvas(provider),
+                              ),
                             ],
                           ),
+                        );
+                      }
+                      return Padding(
+                        padding: const EdgeInsets.all(20.0),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            SizedBox(
+                              width: 380,
+                              child:
+                                  _buildLeftTimelineControlPanel(provider, auth, isNarrow: false),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              child: Column(
+                                children: [
+                                  _buildLiveExplainerBanner(provider),
+                                  const SizedBox(height: 16),
+                                  Expanded(child: _buildRightDocumentMatrixCanvas(provider)),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
-                  );
-                },
-              ),
+                      );
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -49,7 +49,7 @@ class AppTheme {
     );
   }
 
-  static Widget buildBlurCard({required Widget child, double blur = 7.0, double opacity = 0.7}) {
+  static Widget buildBlurCard({required Widget child, double blur = 4.0, double opacity = 0.15}) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(16),
       child: BackdropFilter(
@@ -58,7 +58,7 @@ class AppTheme {
           decoration: BoxDecoration(
             color: cardColor.withValues(alpha: opacity),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: cardBorderColor.withValues(alpha: 0.5), width: 1),
+            border: Border.all(color: cardBorderColor.withValues(alpha: 0.15), width: 1),
           ),
           child: child,
         ),
