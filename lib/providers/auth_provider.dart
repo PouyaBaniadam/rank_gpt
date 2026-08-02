@@ -1,70 +1,59 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../services/sse_service.dart';
 
 class AuthProvider extends ChangeNotifier {
-  String? _token;
-  String? _username;
+  static const String baseUrl = "https://rankgpt.axonhub.ir/api";
+
+  bool _isAuthenticated = false;
   bool _isLoading = false;
   String? _errorMessage;
+  String? _username;
 
-  String? get token => _token;
-  String? get username => _username;
+  bool get isAuthenticated => _isAuthenticated;
+
   bool get isLoading => _isLoading;
-  bool get isAuthenticated => _token != null && _token!.isNotEmpty;
+
   String? get errorMessage => _errorMessage;
 
+  String? get username => _username;
+
   AuthProvider() {
-    checkAuth();
+    _checkAuthStatus();
   }
 
-  Future<void> checkAuth() async {
+  Future<void> _checkAuthStatus() async {
     final prefs = await SharedPreferences.getInstance();
-    _token = prefs.getString('auth_token');
-    _username = prefs.getString('auth_username');
-    notifyListeners();
+    final token = prefs.getString('auth_token');
+    _username = prefs.getString('username');
+    if (token != null) {
+      _isAuthenticated = true;
+      notifyListeners();
+    }
   }
 
-  Future<bool> login(String username, String password) async {
-    _isLoading = true;
-    _errorMessage = null;
-    notifyListeners();
-
+  String _parseApiError(http.Response response) {
     try {
-      final response = await http.post(
-        Uri.parse("${SSEService.baseUrl}/auth/login"),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "username": username,
-          "password": password,
-        }),
-      );
+      final errorData = jsonDecode(response.body);
+      if (errorData.containsKey('detail')) {
+        final detail = errorData['detail'];
 
-      if (response.statusCode == 200) {
-        final data = jsonDecode(response.body);
-        _token = data['access_token'];
-        _username = data['username'];
+        if (detail is String) {
+          return detail;
+        }
 
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', _token!);
-        await prefs.setString('auth_username', _username!);
-
-        _isLoading = false;
-        notifyListeners();
-        return true;
-      } else {
-        final data = jsonDecode(response.body);
-        _errorMessage = data['detail'] ?? 'Login failed.';
+        if (detail is List && detail.isNotEmpty) {
+          final firstError = detail.first;
+          if (firstError is Map && firstError.containsKey('msg')) {
+            final field = (firstError['loc'] as List).last;
+            return "Field '$field': ${firstError['msg']}";
+          }
+        }
       }
-    } catch (e) {
-      _errorMessage = 'Network error. Please try again.';
-    }
-
-    _isLoading = false;
-    notifyListeners();
-    return false;
+    } catch (_) {}
+    return "Server Error (${response.statusCode})";
   }
 
   Future<bool> register(String username, String password) async {
@@ -74,32 +63,64 @@ class AuthProvider extends ChangeNotifier {
 
     try {
       final response = await http.post(
-        Uri.parse("${SSEService.baseUrl}/auth/register"),
+        Uri.parse("$baseUrl/auth/register"),
         headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({
-          "username": username,
-          "password": password,
-        }),
+        body: jsonEncode({'username': username, 'password': password}),
       );
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
-        _token = data['access_token'];
-        _username = data['username'];
-
+        final token = data['access_token'];
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('auth_token', _token!);
-        await prefs.setString('auth_username', _username!);
+        await prefs.setString('auth_token', token);
+        await prefs.setString('username', username);
 
+        _isAuthenticated = true;
+        _username = username;
         _isLoading = false;
         notifyListeners();
         return true;
       } else {
-        final data = jsonDecode(response.body);
-        _errorMessage = data['detail'] ?? 'Registration failed.';
+        _errorMessage = _parseApiError(response);
       }
     } catch (e) {
-      _errorMessage = 'Network error. Please try again.';
+      _errorMessage = "Network Error: Cannot connect to server.";
+    }
+
+    _isLoading = false;
+    notifyListeners();
+    return false;
+  }
+
+  Future<bool> login(String username, String password) async {
+    _isLoading = true;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      final response = await http.post(
+        Uri.parse("$baseUrl/auth/login"),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({'username': username, 'password': password}),
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final token = data['access_token'];
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('auth_token', token);
+        await prefs.setString('username', username);
+
+        _isAuthenticated = true;
+        _username = username;
+        _isLoading = false;
+        notifyListeners();
+        return true;
+      } else {
+        _errorMessage = _parseApiError(response);
+      }
+    } catch (e) {
+      _errorMessage = "Network Error: Cannot connect to server.";
     }
 
     _isLoading = false;
@@ -108,11 +129,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
-    _token = null;
-    _username = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
-    await prefs.remove('auth_username');
+    await prefs.remove('username');
+    _isAuthenticated = false;
+    _username = null;
     notifyListeners();
   }
 }

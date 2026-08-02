@@ -1,9 +1,10 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SSEService {
-  static const String baseUrl = "http://127.0.0.1:8001/api";
+  static const String baseUrl = "https://rankgpt.axonhub.ir/api";
   static http.Client? _activeClient;
 
   static Future<String?> _getToken() async {
