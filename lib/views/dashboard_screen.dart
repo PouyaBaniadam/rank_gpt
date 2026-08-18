@@ -45,6 +45,66 @@ class _DashboardScreenState extends State<DashboardScreen> {
     "Telemedicine devices monitor patient vital signs remotely from home.",
   ];
 
+  DateTime _lastBannerTime = DateTime.now().subtract(const Duration(seconds: 5));
+
+  void _showTopBanner(BuildContext context, String message, {bool isError = false}) {
+    final now = DateTime.now();
+    if (now.difference(_lastBannerTime).inMilliseconds < 1500) {
+      return;
+    }
+    _lastBannerTime = now;
+
+    final overlay = Overlay.of(context, rootOverlay: true);
+    late OverlayEntry entry;
+
+    entry = OverlayEntry(
+      builder: (ctx) => Positioned(
+        top: 50,
+        left: 0,
+        right: 0,
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+              decoration: BoxDecoration(
+                color: isError ? const Color(0xFF2D1619) : AppTheme.cardColor,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isError ? Colors.redAccent : AppTheme.emeraldAccent,
+                  width: 1,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    blurRadius: 16,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                message,
+                style: TextStyle(
+                  color: isError ? Colors.redAccent : AppTheme.emeraldAccent,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    overlay.insert(entry);
+    Future.delayed(const Duration(milliseconds: 3000), () {
+      if (entry.mounted) {
+        entry.remove();
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -1299,17 +1359,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ? provider.availableModels
               : [
                   {
+                    "id": "gemini-2.5-flash-lite",
+                    "name": "Gemini 2.5 Flash Lite",
+                    "input_price_per_1k": 0.003,
+                    "output_price_per_1k": 0.015,
+                    "thinking": true,
+                    "note": "Lightweight"
+                  },
+                  {
+                    "id": "gemini-2.5-flash",
+                    "name": "Gemini 2.5 Flash",
+                    "input_price_per_1k": 0.008,
+                    "output_price_per_1k": 0.035,
+                    "thinking": true,
+                    "note": "Stable and well-known"
+                  },
+                  {
+                    "id": "gemini-3.1-flash-lite",
+                    "name": "Gemini 3.1 Flash Lite",
+                    "input_price_per_1k": 0.004,
+                    "output_price_per_1k": 0.020,
+                    "thinking": true,
+                    "note": "Lightweight and high volume"
+                  },
+                  {
+                    "id": "gemini-3.5-flash-lite",
+                    "name": "Gemini 3.5 Flash Lite",
+                    "input_price_per_1k": 0.005,
+                    "output_price_per_1k": 0.025,
+                    "thinking": true,
+                    "note": "Fast and cheap"
+                  },
+                  {
+                    "id": "gemini-3.5-flash",
+                    "name": "Gemini 3.5 Flash",
+                    "input_price_per_1k": 0.012,
+                    "output_price_per_1k": 0.060,
+                    "thinking": true,
+                    "note": "Strong and stable"
+                  },
+                  {
                     "id": "gemini-3.6-flash",
                     "name": "Gemini 3.6 Flash",
                     "input_price_per_1k": 0.015,
                     "output_price_per_1k": 0.075,
+                    "thinking": true,
+                    "note": "Best current choice"
                   },
                   {
                     "id": "gemma-4-31b-it",
-                    "name": "Gemma 4 31b",
+                    "name": "Gemma 4 31B",
                     "input_price_per_1k": 0.002,
                     "output_price_per_1k": 0.008,
+                    "thinking": false,
+                    "note": "Very cheap and strong"
                   },
+                  {
+                    "id": "gemma-4-26b-a4b-it",
+                    "name": "Gemma 4 26B",
+                    "input_price_per_1k": 0.001,
+                    "output_price_per_1k": 0.005,
+                    "thinking": false,
+                    "note": "Very cheap and lightweight"
+                  }
                 ];
 
           return AppTheme.buildBlurCard(
@@ -1368,6 +1480,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
+                  // --- Window Size Slider ---
                   Text(
                     "Window Size: ${provider.windowSize}",
                     style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
@@ -1378,19 +1491,46 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     max: 30,
                     divisions: 26,
                     activeColor: AppTheme.primaryAccent,
-                    onChanged: (val) => provider.updateConfig(windowSize: val.toInt()),
+                    onChanged: (val) {
+                      final newWin = val.toInt();
+                      if (provider.stepSize >= newWin) {
+                        final autoStep = (newWin / 2).floor().clamp(1, newWin);
+                        provider.updateConfig(windowSize: newWin, stepSize: autoStep);
+
+                        _showTopBanner(
+                          context,
+                          "Step size auto-adjusted to $autoStep to match window bounds.",
+                          isError: false,
+                        );
+                      } else {
+                        provider.updateConfig(windowSize: newWin);
+                      }
+                    },
                   ),
+
+                  // --- Step Size Slider ---
                   Text(
                     "Step Size: ${provider.stepSize}",
                     style: const TextStyle(color: AppTheme.textSecondary, fontSize: 12),
                   ),
                   Slider(
                     value: provider.stepSize.toDouble(),
-                    min: 2,
+                    min: 1,
                     max: 20,
-                    divisions: 18,
+                    divisions: 19,
                     activeColor: AppTheme.primaryAccent,
-                    onChanged: (val) => provider.updateConfig(stepSize: val.toInt()),
+                    onChanged: (val) {
+                      final newStep = val.toInt();
+                      if (newStep >= provider.windowSize) {
+                        _showTopBanner(
+                          context,
+                          "Step size must be strictly smaller than Window size!",
+                          isError: true,
+                        );
+                      } else {
+                        provider.updateConfig(stepSize: newStep);
+                      }
+                    },
                   ),
                   const Divider(color: AppTheme.cardBorderColor, height: 30),
                   Material(

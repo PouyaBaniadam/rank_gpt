@@ -27,7 +27,7 @@ class SearchProvider extends ChangeNotifier {
 
   int _windowSize = 6;
   int _stepSize = 3;
-  String _modelName = 'gemma-4-31b-it';
+  String _modelName = 'gemini-2.5-flash-lite';
   String _judgeModelName = 'gemini-3.6-flash';
 
   bool _useTwoStage = false;

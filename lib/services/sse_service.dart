@@ -1,11 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
-
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
 
 class SSEService {
   static const String baseUrl = "https://rankgpt.axonhub.ir/api";
-  static http.Client? _activeClient;
+  static const String wsUrl = "wss://rankgpt.axonhub.ir/api";
+  static WebSocketChannel? _activeChannel;
 
   static Future<String?> _getToken() async {
     final prefs = await SharedPreferences.getInstance();
@@ -13,8 +15,8 @@ class SSEService {
   }
 
   static void cancelSearch() {
-    _activeClient?.close();
-    _activeClient = null;
+    _activeChannel?.sink.close();
+    _activeChannel = null;
   }
 
   static Stream<Map<String, dynamic>> streamSearch({
@@ -26,64 +28,44 @@ class SSEService {
     String? secondaryModelName,
     int topKSecondary = 0,
   }) async* {
-    _activeClient = http.Client();
     final token = await _getToken();
 
-    final uri = Uri.parse("$baseUrl/search/stream").replace(
+    final wsUri = Uri.parse("$wsUrl/search/ws").replace(
       queryParameters: token != null ? {'token': token} : null,
     );
 
-    final request = http.Request("POST", uri);
-    request.headers['Content-Type'] = 'application/json';
-    if (token != null) {
-      request.headers['Authorization'] = 'Bearer $token';
-    }
-
-    final Map<String, dynamic> bodyData = {
-      "query": query,
-      "documents": documents,
-      "top_k_bm25": documents.length,
-      "window_size": windowSize,
-      "step_size": stepSize,
-      "model_name": modelName,
-      "top_k_secondary": topKSecondary,
-    };
-
-    if (secondaryModelName != null) {
-      bodyData["secondary_model_name"] = secondaryModelName;
-    }
-
-    request.body = jsonEncode(bodyData);
-
     try {
-      final response = await _activeClient!.send(request);
+      _activeChannel = WebSocketChannel.connect(wsUri);
 
-      if (response.statusCode != 200) {
-        yield {
-          "status": "error",
-          "message": "Server error: ${response.statusCode}",
-        };
-        return;
+      final Map<String, dynamic> bodyData = {
+        "query": query,
+        "documents": documents,
+        "top_k_bm25": documents.length,
+        "window_size": windowSize,
+        "step_size": stepSize,
+        "model_name": modelName,
+        "top_k_secondary": topKSecondary,
+      };
+
+      if (secondaryModelName != null) {
+        bodyData["secondary_model_name"] = secondaryModelName;
       }
 
-      final streamLines = response.stream.transform(utf8.decoder).transform(const LineSplitter());
+      _activeChannel!.sink.add(jsonEncode(bodyData));
 
-      await for (final line in streamLines) {
-        if (line.startsWith("data: ")) {
-          final jsonStr = line.replaceFirst("data: ", "").trim();
-          if (jsonStr.isNotEmpty) {
-            try {
-              final Map<String, dynamic> data = jsonDecode(jsonStr);
-              yield data;
-            } catch (e) {}
-          }
+      await for (final rawMessage in _activeChannel!.stream) {
+        if (rawMessage is String && rawMessage.isNotEmpty) {
+          try {
+            final Map<String, dynamic> data = jsonDecode(rawMessage);
+            yield data;
+          } catch (e) {}
         }
       }
     } catch (e) {
-      yield {"status": "cancelled", "message": "Search stopped by user."};
+      yield {"status": "cancelled", "message": "WebSocket disconnected or search stopped."};
     } finally {
-      _activeClient?.close();
-      _activeClient = null;
+      _activeChannel?.sink.close();
+      _activeChannel = null;
     }
   }
 
